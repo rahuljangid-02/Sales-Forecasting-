@@ -1,98 +1,165 @@
-# Sales Forecasting & Demand Intelligence System
+# DemandIQ — Sales Forecasting & Demand Intelligence System
 
-An end-to-end data science project that forecasts monthly product demand, detects anomalous sales weeks, segments products by demand behavior, and surfaces it all through an interactive dashboard.
+A full-stack retail analytics project that transforms historical sales records into interactive visualizations, revenue forecasts, anomaly reports and product demand segments. The original Streamlit application has been migrated to a React frontend backed by a Python FastAPI REST API.
 
-Built on the [Superstore Sales dataset](https://www.kaggle.com/datasets/rohitsahoo/sales-forecasting) (9,800 orders, Jan 2015 – Dec 2018), with the [Video Game Sales dataset](https://www.kaggle.com/datasets/gregorut/videogamesales) used for a multi-source merge exercise.
+## Demo
 
-## What's in this repo
+- [Legacy Streamlit application](https://qxdxbbuie9d5xfsvqfybw9.streamlit.app/)
+- React dashboard and hosted API: deployment pending. Live links will be added after verification.
 
+## Features
+
+| Module | Capabilities |
+| --- | --- |
+| Sales Overview | Revenue KPIs, monthly sales trend with year selection, annual sales, category share and regional performance |
+| Forecast Explorer | XGBoost revenue forecasts by category or region for 1–3 future months, historical evaluation MAE/RMSE, interactive charts and CSV export |
+| Anomaly Report | Review flagged sales weeks, search and sort records, visualize anomalies and export results |
+| Product Demand Segments | K-Means product subcategory grouping, PCA visualization, cluster and product filters, revenue/growth/volatility metrics and CSV export |
+
+The original analysis also explores SARIMA and Prophet as forecasting baselines. The React forecast endpoint uses XGBoost. The anomaly interface supports rolling Z-score results and a full weekly series with Isolation Forest flags when supplied by the backend.
+
+## Technology stack
+
+- **Frontend:** React, Vite, React Router, Plotly.js, CSS
+- **Backend:** Python, FastAPI, Uvicorn, REST API
+- **Data science:** Pandas, NumPy, scikit-learn, XGBoost; statsmodels and Prophet for exploratory model comparisons
+- **Development:** Jupyter Notebook, Git, GitHub
+- **Deployment target:** Vercel (frontend) and Render (backend)
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U[User] --> R[React dashboard]
+    R <-->|HTTPS / JSON| F[FastAPI]
+    F --> A[Sales analytics]
+    F --> M[XGBoost forecasting]
+    F --> O[Anomaly detection]
+    F --> K[K-Means and PCA]
+    A --> D[(Superstore CSV)]
+    M --> D
+    O --> D
+    K --> D
 ```
-sales-forecasting-project/
-└── Sales_Forecasting/
-    ├── app.py                 # Streamlit dashboard
-    ├── analysis.ipynb         # Complete analysis notebook
-    ├── requirements.txt       # Project dependencies
-    ├── summary.docx           # Executive summary
-    ├── train.csv              # Superstore Sales dataset
-    ├── vgsales.csv            # Video Game Sales dataset
-    └── charts/                # Exported visualizations
+
+## Dataset
+
+The [Superstore Sales dataset](https://www.kaggle.com/datasets/rohitsahoo/sales-forecasting) provides 9,800 sales records covering 2015–2018. The principal fields include order date, category, subcategory, region and sales revenue.
+
+The [Video Game Sales dataset](https://www.kaggle.com/datasets/gregorut/videogamesales) is used for a separate data-integration exercise in the original analysis, not as an input to the retail forecast.
+
+## Repository structure
+
+```text
+Sales-Forecasting-/
+├── backend/
+│   ├── __init__.py
+│   ├── main.py
+│   ├── requirements.txt
+│   └── services/
+│       ├── __init__.py
+│       ├── data_loader.py
+│       ├── data_service.py
+│       ├── forecasting.py
+│       └── ...
+├── frontend/
+│   ├── src/
+│   │   ├── App.jsx
+│   │   ├── App.css
+│   │   └── main.jsx
+│   ├── package.json
+│   ├── package-lock.json
+│   └── vercel.json
+├── train.csv
+├── vgsales.csv
+├── analysis.ipynb
+├── app.py                 # Original Streamlit implementation
+├── requirements.txt       # Original project dependencies
+├── .gitignore
+└── README.md
 ```
 
-## Key results
+## Run locally
 
-| Model | MAE | RMSE | MAPE |
-|---|---|---|---|
-| **XGBoost (recommended)** | $18,900 | $20,794 | **19.4%** |
-| SARIMA | $19,244 | $19,950 | 20.5% |
-| Prophet | $20,296 | $22,487 | 21.9% |
-
-- **Top revenue category:** Technology ($827K), ahead of Furniture ($729K) and Office Supplies ($705K)
-- **Most consistent growth:** East region — grew every single year, 2015–2018
-- **Seasonality:** Nov/Dec/Sep consistently spike; Jan/Feb are consistently the slowest months
-- **Anomalies:** 16 of 209 weeks flagged (Isolation Forest + rolling Z-score), mostly aligning with holiday peaks and post-holiday troughs
-- **Product segments:** 17 sub-categories grouped into 4 demand clusters (High Volume/Stable, Growing, Low Volume/High Volatility, Declining), each with a different recommended stocking strategy
-
-Full detail, charts, and reasoning are in `analysis.ipynb`; the plain-language version is in `summary.docx`.
-
-## Getting started
-
-### 1. Clone the repo and enter the project folder
+Prerequisites: Python 3.11, Node.js 24 (or a compatible version supported by the installed Vite release), npm and Git.
 
 ```bash
 git clone https://github.com/rahuljangid-02/Sales-Forecasting-.git
 cd Sales-Forecasting-
 ```
 
-All commands below assume you're inside `Sales-Forecasting-/`, where `app.py`, `analysis.ipynb`, and `requirements.txt` actually live.
+### Backend (Windows PowerShell)
 
-### 2. Set up the environment
+From the repository root:
 
-**Windows**
-
-```bash
-python -m venv .venv
-.\.venv\Scripts\activate
+```powershell
+python -m venv backend/venv
+.\backend\venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+.\backend\venv\Scripts\python.exe -m uvicorn backend.main:app --reload
 ```
 
-**macOS/Linux**
+On Linux/macOS, use `backend/venv/bin/python` in place of the Windows executable path. Run all backend commands from the repository root so the `backend.services` package imports and root-level dataset path remain valid.
+
+- API: http://localhost:8000
+- Swagger UI: http://localhost:8000/docs
+
+### Frontend
+
+In a second terminal, from the repository root:
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
+cd frontend
+npm ci
+npm run dev
 ```
 
-### 3. Install dependencies
+Open http://localhost:5173. The frontend defaults to `http://localhost:8000`; override this with `VITE_API_URL` in `frontend/.env.local` if necessary. Use a base URL without `/api`.
 
-```bash
-pip install -r requirements.txt
+## REST API
+
+The dashboard expects these routes. The running Swagger documentation is the source of truth for request and response schemas.
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| GET | `/api/health` | Service health check |
+| GET | `/api/summary` | Historical revenue KPIs |
+| GET | `/api/monthly-sales` | Monthly revenue |
+| GET | `/api/yearly-sales` | Annual revenue |
+| GET | `/api/category-sales` | Revenue by category |
+| GET | `/api/region-sales` | Revenue by region |
+| GET | `/api/forecast/options` | Available forecast filters |
+| GET | `/api/forecast` | XGBoost forecast by category or region |
+| GET | `/api/anomalies` | Detected sales anomalies |
+| GET | `/api/segments` | Product demand segmentation |
+
+Example:
+
+```text
+GET /api/forecast?dimension=Category&selection=Technology&horizon=3
 ```
 
-### 4. Explore the analysis
+## Deployment
 
-```bash
-jupyter notebook analysis.ipynb
-```
-Runs top to bottom with no manual steps — `train.csv` and `vgsales.csv` are loaded directly from this folder.
+**Backend — Render web service:** use the repository root, Python 3.11, build command `pip install -r backend/requirements.txt`, start command `python -m uvicorn backend.main:app --host 0.0.0.0 --port $PORT`, and health check `/api/health`. Configure the production frontend origin in `FRONTEND_ORIGINS` after adding environment-driven CORS configuration.
 
-### 5. Run the dashboard locally
+**Frontend — Vercel:** set the root directory to `frontend`, framework to Vite, build command to `npm run build`, output directory to `dist`, and `VITE_API_URL` to the hosted backend's HTTPS base URL. Use a SPA rewrite in `frontend/vercel.json` for direct navigation to dashboard routes.
 
-```bash
-streamlit run app.py
-```
-Opens at `http://localhost:8501` with four pages: **Sales Overview**, **Forecast Explorer**, **Anomaly Report**, and **Product Demand Segments**. If port 8501 is already in use, Streamlit will automatically pick the next free port and print the actual URL in the terminal.
+## Model scope and limitations
 
-## Live deployment
+- Sales forecasts predict revenue, not unit quantities or profit.
+- The historical dataset covers four years; monthly model training and evaluation have limited samples.
+- Future forecasts are estimates, not guaranteed outcomes. Forecasts start after the last historical month, rather than the current calendar date.
+- Anomalies require business interpretation; an unusual sales week is not necessarily an error.
+- Cluster identifiers represent groups, not rankings.
+- The dashboard is a demonstration system using historical CSV data, not a live inventory or transactional platform.
 
-- **Streamlit app:** [Live demo](https://qxdxbbuie9d5xfsvqfybw9.streamlit.app/)
+## Future work
 
-To deploy your own copy: push this repo to GitHub, go to [share.streamlit.io](https://share.streamlit.io), point a new app at your repo with `Sales-Forecasting-/app.py` as the entry point, and deploy — it installs everything from `requirements.txt` automatically.
+- Standardized rolling-origin model evaluation and forecast uncertainty intervals
+- Full anomaly-method integration and validation against the original notebook
+- Automated data ingestion and scheduled retraining
+- Inventory planning using unit demand, lead times and stock information
 
-## Tech stack
+## Acknowledgements
 
-Python · Pandas/NumPy · Statsmodels (SARIMA) · Prophet · XGBoost · Scikit-learn (Isolation Forest, K-Means, PCA) · Matplotlib/Seaborn · Plotly · Streamlit
-
-## Notes & limitations
-
-- Forecasts are based on 48 months of internal order data only — no external signals (competitor activity, marketing spend, macro trends) are included.
-- The XGBoost future forecast is recursive (each predicted month feeds the next), so error can compound the further out it projects. Recommended to re-run monthly as new actuals arrive rather than treating any single forecast as fixed.
-- See `summary.docx` for the full write-up of risks and business recommendations.
+Dataset providers on Kaggle and the open-source Python, React and Plotly communities.
