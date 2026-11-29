@@ -1,5 +1,6 @@
 # backend/main.py
 import os   
+
 from fastapi import FastAPI, Query, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from typing import Literal
@@ -17,13 +18,34 @@ app = FastAPI(
     version="1.0.0"
 )
 
+# ==============================
+# CORS CONFIGURATION
+# ==============================
+
+allowed_origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:3000",
+    "https://demandiq-7gnz.onrender.com"
+]
+
+production_origins = os.getenv("FRONTEND_ORIGINS", "")
+
+allowed_origins.extend(
+    origin.strip().rstrip("/")
+    for origin in production_origins.split(",")
+    if origin.strip()
+)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:3000"],
-    allow_credentials=True,
+    allow_origins=allowed_origins,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"]
 )
+
+
 
 @app.get("/")
 def home():
