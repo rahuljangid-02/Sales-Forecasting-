@@ -26,6 +26,46 @@ Render's free-tier cold start.
 
 The original analysis also explores SARIMA and Prophet as forecasting baselines. The React forecast endpoint uses XGBoost. The anomaly interface supports rolling Z-score results and a full weekly series with Isolation Forest flags when supplied by the backend.
 
+
+## 📸 Dashboard Screenshots
+
+### 1. Sales Overview
+
+Interactive sales analytics dashboard featuring key performance
+indicators, historical sales trends, category-wise revenue
+and regional sales distribution.
+
+![Sales Overview](screenshots/sales-overview.png)
+
+---
+
+### 2. Forecast Explorer
+
+Machine learning-powered sales forecasting using XGBoost,
+with configurable categories, regions, forecast horizons
+and model evaluation metrics.
+
+![Forecast Explorer](screenshots/forecast-explorer.png)
+
+---
+
+### 3. Anomaly Report
+
+Identifies unusual sales patterns and significant deviations
+in historical weekly sales using statistical anomaly detection.
+
+![Anomaly Report](screenshots/anomaly-report.png)
+
+---
+
+### 4. Product Demand Segments
+
+Product demand segmentation using K-Means clustering
+and PCA-based visualization to identify distinct product
+performance groups.
+
+![Demand Segments](screenshots/demand-segments.png)
+
 ## Technology stack
 
 - **Frontend:** React, Vite, React Router, Plotly.js, CSS
