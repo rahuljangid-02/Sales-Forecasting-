@@ -2,10 +2,18 @@
 
 A full-stack retail analytics project that transforms historical sales records into interactive visualizations, revenue forecasts, anomaly reports and product demand segments. The original Streamlit application has been migrated to a React frontend backed by a Python FastAPI REST API.
 
-## Demo
 
-- [Legacy Streamlit application](https://qxdxbbuie9d5xfsvqfybw9.streamlit.app/)
-- React dashboard and hosted API: deployment pending. Live links will be added after verification.
+## 🚀 Live Deployment
+
+- [Live Application](https://demandiq-7gnz.onrender.com)
+- [Backend API](https://demandiq-api-hsxh.onrender.com)
+- [Swagger API Documentation](https://demandiq-api-hsxh.onrender.com/docs)
+
+The application is deployed on Render using React
+for the frontend and FastAPI for the backend.
+
+Note: The initial request may take longer due to
+Render's free-tier cold start.
 
 ## Features
 
